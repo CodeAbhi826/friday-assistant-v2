@@ -1,0 +1,12 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Ensure models inside assets are tracked by Git (or fetched in CI)
+!app/src/main/assets/models/**

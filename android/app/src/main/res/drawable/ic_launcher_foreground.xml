@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle ambient halo -->
+    <path
+        android:fillAlpha="0.22"
+        android:fillColor="#7C9CFF"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z" />
+
+    <!-- Clean 4-point neural spark (Gemini-inspired obsidian icon) -->
+    <path android:pathData="M54,24 C56.2,43.5 64.5,51.8 84,54 C64.5,56.2 56.2,64.5 54,84 C51.8,64.5 43.5,56.2 24,54 C43.5,51.8 51.8,43.5 54,24 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="82"
+                android:endY="82"
+                android:startX="26"
+                android:startY="26"
+                android:type="linear">
+                <item android:color="#A5B4FC" android:offset="0.0" />
+                <item android:color="#60A5FA" android:offset="0.55" />
+                <item android:color="#38BDF8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Core bright glint -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M54,48 m-3.5,0 a3.5,3.5 0,1 1,7 0 a3.5,3.5 0,1 1,-7 0" />
+</vector>

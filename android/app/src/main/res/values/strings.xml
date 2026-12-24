@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Friday Assistant</string>
+    <string name="accessibility_service_description">Allows Friday Assistant to perform local UI actions and quick toggles on-device without root.</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Obsidian Slate Base -->
+    <path
+        android:fillColor="#080B12"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Subtle Neural Indigo-Cyan Ambient Glow -->
+    <path
+        android:pathData="M54,54m-54,0a54,54 0,1 1,108 0a54,54 0,1 1,-108 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="52"
+                android:type="radial">
+                <item
+                    android:color="#336366F1"
+                    android:offset="0.0" />
+                <item
+                    android:color="#1A38BDF8"
+                    android:offset="0.45" />
+                <item
+                    android:color="#00080B12"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

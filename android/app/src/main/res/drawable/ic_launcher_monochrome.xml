@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Neural Aperture Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4" />
+
+    <!-- Acoustic Arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M33,40 A24,24 0 0,0 33,68"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M75,40 A24,24 0 0,1 75,68"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+
+    <!-- Geometric 'F' Prism -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M43,36 L67,36 L63,43 L50,43 L50,51 L61,51 L58,57 L50,57 L50,72 L43,72 Z" />
+
+    <!-- Aperture Core Accent -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M62,54m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0" />
+</vector>
