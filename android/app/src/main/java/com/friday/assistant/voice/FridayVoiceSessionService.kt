@@ -156,7 +156,6 @@ class FridayVoiceSession(context: Context) : VoiceInteractionSession(context) {
                     activeRecord = record
                     record.startRecording()
                     val vad = VadHelper(
-                        energyThreshold = 1100.0,
                         silenceTimeoutMs = 1300L,
                         maxSpeechDurationMs = 9000L
                     )
