@@ -17,7 +17,7 @@ import java.nio.ByteOrder
  * Zero-RAM Dual Feedback Logger
  * Writes directly to /sdcard/Download/friday_feedback/ without holding persistent objects in memory:
  * 1. brain_corrections.jsonl: logs state, transcript, predicted_json, and corrected_json.
- * 2. asr_clips/clip_XXX.wav + asr_metadata.csv: logs 16kHz mono audio clips and transcript corrections for Moonshine accent fine-tuning.
+ * 2. asr_clips/clip_XXX.wav + asr_metadata.csv: logs 16kHz mono audio clips and transcript corrections for ASR accent fine-tuning.
  */
 object FeedbackLogger {
     private const val TAG = "FeedbackLogger"

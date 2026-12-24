@@ -84,7 +84,7 @@ class AssistantOverlayActivity : AppCompatActivity() {
                 WindowManager.LayoutParams.WRAP_CONTENT
             )
             addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setDimAmount(0.28f)
+            setDimAmount(0.10f)
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         }
         setFinishOnTouchOutside(true)
@@ -94,9 +94,10 @@ class AssistantOverlayActivity : AppCompatActivity() {
         isRecording = true
         binding.fridayOrb.setMode(FridayOrbView.MODE_LISTEN)
         binding.fridayOrb.setAmplitude(0.1f)
-        binding.tvOverlayState.text = "Listening..."
-        binding.tvOverlayTranscript.text = "Speak now..."
-        binding.tvOverlayReply.text = "100% Offline • Moonshine + 18M Brain + KittenTTS"
+        binding.tvOverlayState.text = ""
+        binding.tvOverlayTranscript.text = ""
+        binding.tvOverlayReply.text = ""
+        binding.tvOverlayReply.visibility = android.view.View.GONE
 
         lifecycleScope.launch(Dispatchers.IO) {
             try {
@@ -171,9 +172,7 @@ class AssistantOverlayActivity : AppCompatActivity() {
             withContext(Dispatchers.Main) {
                 binding.fridayOrb.setMode(FridayOrbView.MODE_THINK)
                 binding.fridayOrb.setAmplitude(0.35f)
-                binding.tvOverlayState.text = "Thinking..."
-                binding.tvOverlayTranscript.text = "Transcribing & processing..."
-                binding.btnOverlayStop.text = "Close"
+                binding.tvOverlayTranscript.text = "…"
             }
 
             relayManager.processAudioPipeline(audioBuffer.toShortArray()) { command ->
@@ -181,13 +180,11 @@ class AssistantOverlayActivity : AppCompatActivity() {
                     val transcript = FeedbackLogger.lastTurnTranscript ?: ""
                     val isWarn = command.intent == "OUT_OF_CONTEXT" || command.intent == "ERROR"
                     binding.fridayOrb.setMode(if (isWarn) FridayOrbView.MODE_WARN else FridayOrbView.MODE_SPEAK)
-                    binding.fridayOrb.setAmplitude(0.45f)
-                    binding.tvOverlayState.text = command.intent
-                    if (transcript.isNotBlank()) {
-                        binding.tvOverlayTranscript.text = "\"$transcript\""
-                    }
-                    binding.tvOverlayReply.text = command.reply ?: "Done."
-                    delay(1600)
+                    binding.fridayOrb.setAmplitude(0.35f)
+                    val doneText = command.reply?.takeIf { it.isNotBlank() }
+                        ?: transcript.ifBlank { "Done" }
+                    binding.tvOverlayTranscript.text = doneText
+                    delay(1200)
                     binding.fridayOrb.setAmplitude(0f)
                     if (!isFinishing) finish()
                 }

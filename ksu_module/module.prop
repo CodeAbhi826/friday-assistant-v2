@@ -1,0 +1,6 @@
+id=friday_assistant_privapp
+name=Friday Assistant Priv-App (No Green Dot)
+version=v1.0
+versionCode=1
+author=CodeAbhi826
+description=Systemizes Friday Assistant into /system/priv-app with CAPTURE_AUDIO_HOTWORD privileges for KernelSU Next (suppresses Android 12-15 green mic privacy dot).

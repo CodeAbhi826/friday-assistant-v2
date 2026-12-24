@@ -67,6 +67,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Master ON / OFF toggle (stops wake word + releases warm STT cache to 0 MB idle)
+        binding.switchMasterToggle.isChecked = WakeWordService.isServiceRunning
+        binding.tvMasterStatus.text = if (WakeWordService.isServiceRunning) "On — listening hands-free" else "Off — zero mic & battery usage"
+        binding.switchMasterToggle.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                startFridayService()
+                binding.tvMasterStatus.text = "On — listening hands-free"
+            } else {
+                stopFridayService()
+                com.friday.assistant.relay.SherpaAsrEngine.releaseWarmCache()
+                binding.tvMasterStatus.text = "Off — zero mic & battery usage"
+                updateMemoryDisplay()
+            }
+        }
+
         // Check Root Access Button
         binding.btnCheckRoot.setOnClickListener {
             lifecycleScope.launch(Dispatchers.IO) {
@@ -221,7 +236,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvCurrentRam.text = "Current RAM: ${String.format("%.2f", stats.totalAllocatedMb)} MB"
         binding.tvNativeHeap.text = "Native Heap: ${String.format("%.2f", stats.nativeHeapAllocatedMb)} MB"
         binding.tvJavaHeap.text = "Java Heap: ${String.format("%.2f", stats.javaHeapAllocatedMb)} MB"
-        binding.tvPeakRam.text = "Peak Observed: ${String.format("%.2f", peak)} MB (Limit: 100 MB)"
+        binding.tvPeakRam.text = "Peak: ${String.format("%.2f", peak)} MB (Target ≤ 200 MB)"
 
         if (stats.isUnderCeiling) {
             binding.tvPeakRam.setTextColor(ContextCompat.getColor(this, android.R.color.holo_green_light))
@@ -368,7 +383,7 @@ class MainActivity : AppCompatActivity() {
     private fun resetTapToSpeakUi() {
         isRecording = false
         binding.btnTapToSpeak.isEnabled = true
-        binding.btnTapToSpeak.text = "🎙️ Tap to Speak (Test Full Relay)"
-        binding.btnTapToSpeak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00E5FF"))
+        binding.btnTapToSpeak.text = "Tap to Speak"
+        binding.btnTapToSpeak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#7C9CFF"))
     }
 }

@@ -127,7 +127,7 @@ class FridayVoiceSession(context: Context) : VoiceInteractionSession(context) {
         orbView?.setAmplitude(0.1f)
         tvState?.text = "Listening..."
         tvTranscript?.text = "Speak now..."
-        tvReply?.text = "100% Offline • Moonshine + Brain + KittenTTS"
+        tvReply?.text = ""
         btnClose?.text = "Done"
 
         captureJob = sessionScope?.launch(Dispatchers.IO) {

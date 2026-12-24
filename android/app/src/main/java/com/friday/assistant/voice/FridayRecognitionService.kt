@@ -8,7 +8,7 @@ import android.util.Log
 
 /**
  * Minimal RecognitionService companion required by Android's VoiceInteractionService contract.
- * Actual offline ASR runs inside RelayPipelineManager (Moonshine Tiny INT8).
+ * Actual offline ASR runs inside RelayPipelineManager (sherpa-onnx Zipformer / Kroko 2025).
  */
 class FridayRecognitionService : RecognitionService() {
     companion object {
