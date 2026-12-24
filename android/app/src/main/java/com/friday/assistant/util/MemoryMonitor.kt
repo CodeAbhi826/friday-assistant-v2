@@ -14,7 +14,7 @@ import com.friday.assistant.model.MemoryStats
 object MemoryMonitor {
     private const val TAG = "FridayMemoryMonitor"
     private const val BYTES_TO_MB = 1024.0 * 1024.0
-    private const val PEAK_RAM_CEILING_MB = 100.0
+    private const val PEAK_RAM_CEILING_MB = 200.0
 
     @Volatile
     var peakObservedMb: Double = 0.0

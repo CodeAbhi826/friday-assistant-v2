@@ -244,7 +244,9 @@ class RootActionExecutor(private val context: Context) {
                 }
             }
             "brave" -> {
-                Intent(Intent.ACTION_VIEW, Uri.parse("https://search.brave.com/search?q=$encodedQuery")).apply {
+                // Respect user's default search engine inside Brave (e.g. Google) instead of hardcoding search.brave.com
+                Intent(Intent.ACTION_WEB_SEARCH).apply {
+                    putExtra(android.app.SearchManager.QUERY, query)
                     setPackage("com.brave.browser")
                 }
             }
