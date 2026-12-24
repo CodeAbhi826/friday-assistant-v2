@@ -90,7 +90,8 @@ class RelayPipelineManager(private val context: Context) {
                 // =========================================================================
                 // STAGE 2: Tier 1 Deterministic Router -> Stage 2 18M Brain Fallback
                 // =========================================================================
-                val deterministicMatch = deterministicRouter.route(transcript, currentState)
+                val normalizedTranscript = transcript.trim().lowercase()
+                val deterministicMatch = deterministicRouter.route(normalizedTranscript, currentState)
                 val command: FridayCommand = if (deterministicMatch != null) {
                     Log.i(TAG, "Tier 1 Deterministic Router matched: intent=${deterministicMatch.intent}")
                     deterministicMatch
@@ -98,7 +99,7 @@ class RelayPipelineManager(private val context: Context) {
                     val brainEngine = FridayBrainEngine(context)
                     try {
                         brainEngine.initialize()
-                        brainEngine.infer(currentState, transcript)
+                        brainEngine.infer(currentState, normalizedTranscript)
                     } finally {
                         brainEngine.release() // FORCE llama_free & llama_model_free
                         NativeMemoryPurger.purgeAll()

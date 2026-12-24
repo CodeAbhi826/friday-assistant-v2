@@ -73,11 +73,18 @@ object FeedbackLogger {
         stateJson: String,
         transcript: String,
         predictedJson: String,
-        correctedJson: String
+        correctedJson: String,
+        context: Context? = null
     ) {
         try {
-            val dir = File("/sdcard/Download/friday_feedback")
-            if (!dir.exists()) dir.mkdirs()
+            var dir = File("/sdcard/Download/friday_feedback")
+            if ((!dir.exists() && !dir.mkdirs()) || !dir.canWrite()) {
+                dir = if (context != null) {
+                    File(context.filesDir, "friday_feedback").apply { mkdirs() }
+                } else {
+                    File("/data/data/com.friday.assistant.debug/files/friday_feedback").apply { mkdirs() }
+                }
+            }
             val file = File(dir, "brain_corrections.jsonl")
 
             val obj = JsonObject().apply {

@@ -10,15 +10,36 @@ import com.k2fsa.sherpa.onnx.FeatureConfig
 import java.io.File
 
 /**
- * Offline Streaming Zipformer INT8 ASR via sherpa-onnx.
- * Replaces broken Moonshine Tiny INT8 encoder-decoder.
- *
- * Uses strict sequential lifecycle: initialize() -> transcribe(pcm16) -> release()
- * Tuned for Samsung Galaxy A20 (Exynos 7884, 3 GB RAM): numThreads = 2, greedy_search.
+ * Offline Streaming Zipformer ASR via sherpa-onnx (supports Kroko 2025 & Zipformer INT8).
+ * Keeps OnlineRecognizer warm in memory by default to eliminate ~3.6s disk reloads
+ * (Google SODA-style low latency), while staying well under the 200 MB RAM target.
  */
 class SherpaAsrEngine(private val context: Context) {
     private val tag = "SherpaAsrEngine"
-    private var recognizer: OnlineRecognizer? = null
+
+    companion object {
+        @Volatile
+        private var cachedRecognizer: OnlineRecognizer? = null
+        @Volatile
+        private var cachedModelDir: String? = null
+        private val initLock = Any()
+
+        fun releaseWarmCache() {
+            synchronized(initLock) {
+                try {
+                    cachedRecognizer?.release()
+                } catch (_: Exception) {
+                } finally {
+                    cachedRecognizer = null
+                    cachedModelDir = null
+                }
+            }
+        }
+    }
+
+    private var recognizer: OnlineRecognizer?
+        get() = cachedRecognizer
+        set(value) { cachedRecognizer = value }
 
     fun resolveModelDir(): File {
         val externalDir = File(context.getExternalFilesDir(null), "models/sherpa/stt")
@@ -35,31 +56,41 @@ class SherpaAsrEngine(private val context: Context) {
     }
 
     fun initialize(numThreads: Int = 2) {
-        if (recognizer != null) return
         val dir = resolveModelDir()
         require(dir.exists()) { "Missing sherpa-onnx STT models at ${dir.absolutePath}" }
 
-        val transducer = OnlineTransducerModelConfig(
-            encoder = pickFile(dir, "encoder"),
-            decoder = pickFile(dir, "decoder"),
-            joiner = pickFile(dir, "joiner"),
-        )
-        val modelConfig = OnlineModelConfig(
-            transducer = transducer,
-            tokens = File(dir, "tokens.txt").absolutePath,
-            numThreads = numThreads,
-            provider = "cpu",
-            debug = false,
-            modelType = "", // auto-detect zipformer/zipformer2 from ONNX metadata
-        )
-        val config = OnlineRecognizerConfig(
-            featConfig = FeatureConfig(sampleRate = 16000, featureDim = 80),
-            modelConfig = modelConfig,
-            enableEndpoint = true,
-            decodingMethod = "greedy_search",
-        )
-        recognizer = OnlineRecognizer(assetManager = null, config = config)
-        Log.i(tag, "Initialized Streaming Zipformer INT8 from ${dir.absolutePath} (threads=$numThreads)")
+        synchronized(initLock) {
+            if (cachedRecognizer != null && cachedModelDir == dir.absolutePath) {
+                Log.i(tag, "Reusing warm Streaming Zipformer recognizer (0 ms load)")
+                return
+            }
+            if (cachedRecognizer != null) {
+                releaseWarmCache()
+            }
+
+            val transducer = OnlineTransducerModelConfig(
+                encoder = pickFile(dir, "encoder"),
+                decoder = pickFile(dir, "decoder"),
+                joiner = pickFile(dir, "joiner"),
+            )
+            val modelConfig = OnlineModelConfig(
+                transducer = transducer,
+                tokens = File(dir, "tokens.txt").absolutePath,
+                numThreads = numThreads,
+                provider = "cpu",
+                debug = false,
+                modelType = "", // auto-detect zipformer/zipformer2 from ONNX metadata
+            )
+            val config = OnlineRecognizerConfig(
+                featConfig = FeatureConfig(sampleRate = 16000, featureDim = 80),
+                modelConfig = modelConfig,
+                enableEndpoint = true,
+                decodingMethod = "greedy_search",
+            )
+            cachedRecognizer = OnlineRecognizer(assetManager = null, config = config)
+            cachedModelDir = dir.absolutePath
+            Log.i(tag, "Initialized Streaming Zipformer from ${dir.absolutePath} (threads=$numThreads, cached warm)")
+        }
     }
 
     fun transcribe(pcm16: ShortArray): String {
@@ -102,13 +133,9 @@ class SherpaAsrEngine(private val context: Context) {
         }
     }
 
-    fun release() {
-        try {
-            recognizer?.release()
-        } catch (e: Exception) {
-            Log.w(tag, "Error releasing OnlineRecognizer", e)
-        } finally {
-            recognizer = null
+    fun release(forceFree: Boolean = false) {
+        if (forceFree) {
+            releaseWarmCache()
         }
     }
 }

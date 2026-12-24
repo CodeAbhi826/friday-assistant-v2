@@ -72,8 +72,8 @@ Java_com_friday_assistant_relay_FridayBrainEngine_nativeInit(
     ctx_params.n_ctx = 256; // 18M Friday Brain sequence length
     ctx_params.n_batch = 64;
     ctx_params.n_ubatch = 64;
-    ctx_params.n_threads = 2;
-    ctx_params.n_threads_batch = 2;
+    ctx_params.n_threads = 4;
+    ctx_params.n_threads_batch = 4;
 
     llama_context* ctx = llama_init_from_model(model, ctx_params);
     if (!ctx) {
